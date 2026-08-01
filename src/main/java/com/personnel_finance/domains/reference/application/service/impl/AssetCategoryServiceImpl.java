@@ -26,17 +26,14 @@ public class AssetCategoryServiceImpl implements AssetCategoryService {
     @Override
     public AssetCategoryResponse create(CreateAssetCategoryRequest request) {
 
-        if (repository.existsByCode(request.getCode())) {
-            throw ExceptionFactory.assetCategoryAlreadyExists(request.getCode());
-        }
-
         AssetCategory entity = mapper.toEntity(request);
 
         entity = repository.save(entity);
 
-        log.info("Asset Category created : {}", entity.getCode());
+        log.info("Created Asset Category {}", entity.getCode());
 
         return mapper.toResponse(entity);
+
     }
 
     @Override
