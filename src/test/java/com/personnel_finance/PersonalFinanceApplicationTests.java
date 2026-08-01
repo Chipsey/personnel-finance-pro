@@ -1,4 +1,4 @@
-package com.personnel_finance.personal_finance;
+package com.personnel_finance;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
