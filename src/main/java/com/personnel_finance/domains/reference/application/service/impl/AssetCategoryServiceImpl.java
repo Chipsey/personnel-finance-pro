@@ -7,7 +7,7 @@ import com.personnel_finance.domains.reference.application.service.AssetCategory
 import com.personnel_finance.domains.reference.domain.entity.AssetCategory;
 import com.personnel_finance.domains.reference.domain.repository.AssetCategoryRepository;
 import com.personnel_finance.domains.reference.infrastructure.mapper.AssetCategoryMapper;
-import com.personnel_finance.platform.exception.ExceptionFactory;
+import com.personnel_finance.platform.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,11 +37,9 @@ public class AssetCategoryServiceImpl implements AssetCategoryService {
     }
 
     @Override
-    public AssetCategoryResponse update(UUID uuid,
-                                        UpdateAssetCategoryRequest request) {
+    public AssetCategoryResponse update(UUID uuid, UpdateAssetCategoryRequest request) {
 
-        AssetCategory entity = repository.findByUuid(uuid)
-                .orElseThrow(() -> ExceptionFactory.assetCategoryNotFound(uuid));
+        AssetCategory entity = repository.findByUuid(uuid).orElseThrow(() -> new ResourceNotFoundException("Asset", uuid));
 
         entity.setName(request.getName());
         entity.setDescription(request.getDescription());
@@ -56,27 +54,21 @@ public class AssetCategoryServiceImpl implements AssetCategoryService {
     @Override
     public AssetCategoryResponse get(UUID uuid) {
 
-        return mapper.toResponse(
-                repository.findByUuid(uuid).orElseThrow()
-        );
+        return mapper.toResponse(repository.findByUuid(uuid).orElseThrow());
 
     }
 
     @Override
     public List<AssetCategoryResponse> getAll() {
 
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
+        return repository.findAll().stream().map(mapper::toResponse).toList();
 
     }
 
     @Override
     public void delete(UUID uuid) {
 
-        AssetCategory entity = repository.findByUuid(uuid)
-                .orElseThrow();
+        AssetCategory entity = repository.findByUuid(uuid).orElseThrow();
 
         entity.setDeleted(true);
 

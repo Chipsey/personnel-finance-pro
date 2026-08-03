@@ -25,4 +25,7 @@ spring:
 
 logging:
   level:
-    root: INFO
+    com.personnel_finance: DEBUG
+
+server:
+  port: 8085

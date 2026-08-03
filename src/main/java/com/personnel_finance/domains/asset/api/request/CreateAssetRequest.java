@@ -14,8 +14,8 @@ public class CreateAssetRequest {
     @NotNull
     private UUID assetTypeUuid;
 
-    @NotBlank
-    private String currencyCode;
+    @NotNull
+    private UUID currencyUuid;
 
     @NotBlank
     private String name;

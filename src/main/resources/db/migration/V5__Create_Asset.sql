@@ -13,6 +13,7 @@ CREATE TABLE pf_asset
     institution         VARCHAR(150),
 
     account_number      VARCHAR(100),
+    sort_order       INTEGER      NOT NULL DEFAULT 0,
 
     notes               TEXT,
 
@@ -50,3 +51,36 @@ ON pf_asset(currency_id);
 
 CREATE INDEX idx_pf_asset_active
 ON pf_asset(active);
+
+INSERT INTO pf_asset
+(
+    uuid,
+    asset_type_id,
+    currency_id,
+    name,
+    institution,
+    account_number,
+    sort_order,
+    notes,
+    active,
+    created_at,
+    updated_at,
+    created_by,
+    updated_by
+)
+VALUES
+(
+    gen_random_uuid(),
+    1,                              -- Existing Asset Type ID
+    1,                              -- LKR Currency ID
+    'Commercial Bank Savings',
+    'Commercial Bank',
+    '1234567890',
+    0,
+    'Test asset',
+    TRUE,
+    NOW(),
+    NOW(),
+    'SYSTEM',
+    'SYSTEM'
+);

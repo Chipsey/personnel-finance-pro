@@ -26,6 +26,7 @@ CREATE TABLE pf_currency
 
     deleted             BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at          TIMESTAMP,
+    sort_order       INTEGER      NOT NULL DEFAULT 0,
     deleted_by          VARCHAR(100)
 );
 

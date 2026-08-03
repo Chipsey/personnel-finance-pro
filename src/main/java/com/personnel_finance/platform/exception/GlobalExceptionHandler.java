@@ -2,78 +2,79 @@ package com.personnel_finance.platform.exception;
 
 import com.personnel_finance.platform.response.ApiError;
 import com.personnel_finance.platform.response.ApiResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiResponse<Void>> handle(ResourceNotFoundException ex) {
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException ex) {
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.failure(
-                        ex.getMessage(),
-                        List.of(
-                                ApiError.builder()
-                                        .code(ex.getErrorCode().getCode())
-                                        .message(ex.getMessage())
-                                        .build()
-                        )
-                ));
+        HttpStatus status = resolveHttpStatus(ex);
 
+        return buildResponse(status, ex);
     }
 
-    @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<ApiResponse<Void>> handle(DuplicateResourceException ex) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException ex) {
 
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.failure(
-                        ex.getMessage(),
-                        List.of(
-                                ApiError.builder()
-                                        .code(ex.getErrorCode().getCode())
-                                        .message(ex.getMessage())
-                                        .build()
-                        )
-                ));
+        List<ApiError> errors = ex.getBindingResult().getFieldErrors().stream().map(this::toApiError).toList();
 
+        return ResponseEntity.badRequest().body(ApiResponse.failure(ErrorCodes.VALIDATION_ERROR.message(), errors));
     }
 
-    @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<ApiResponse<Void>> handle(ValidationException ex) {
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMalformedRequest(HttpMessageNotReadableException ex) {
 
-        return ResponseEntity.badRequest()
-                .body(ApiResponse.failure(
-                        ex.getMessage(),
-                        List.of(
-                                ApiError.builder()
-                                        .code(ex.getErrorCode().getCode())
-                                        .message(ex.getMessage())
-                                        .build()
-                        )
-                ));
+        log.warn("Malformed request body.", ex);
 
+        ApiError error = ApiError.builder().code(ErrorCodes.MALFORMED_REQUEST.code()).message(ErrorCodes.MALFORMED_REQUEST.message()).build();
+
+        return ResponseEntity.badRequest().body(ApiResponse.failure(ErrorCodes.MALFORMED_REQUEST.message(), List.of(error)));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Void>> handle(Exception ex) {
+    public ResponseEntity<ApiResponse<Void>> handleUnhandledException(Exception ex) {
 
-        return ResponseEntity.internalServerError()
-                .body(ApiResponse.failure(
-                        ex.getMessage(),
-                        List.of(
-                                ApiError.builder()
-                                        .code(ErrorCode.INTERNAL_ERROR.getCode())
-                                        .message(ex.getMessage())
-                                        .build()
-                        )
-                ));
+        log.error("Unhandled exception occurred.", ex);
 
+        ApiError error = ApiError.builder().code(ErrorCodes.INTERNAL_ERROR.code()).message(ErrorCodes.INTERNAL_ERROR.message()).build();
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.failure(ErrorCodes.INTERNAL_ERROR.message(), List.of(error)));
+    }
+
+    private ResponseEntity<ApiResponse<Void>> buildResponse(HttpStatus status, BusinessException exception) {
+
+        ApiError error = ApiError.builder().code(exception.getErrorCode().code()).message(exception.getMessage()).build();
+
+        return ResponseEntity.status(status).body(ApiResponse.failure(exception.getMessage(), List.of(error)));
+    }
+
+    private ApiError toApiError(FieldError fieldError) {
+
+        return ApiError.builder().code(ErrorCodes.VALIDATION_ERROR.code()).field(fieldError.getField()).message(fieldError.getDefaultMessage()).rejectedValue(fieldError.getRejectedValue()).build();
+    }
+
+    private HttpStatus resolveHttpStatus(BusinessException exception) {
+
+        return switch (exception) {
+            case ResourceNotFoundException ignored -> HttpStatus.NOT_FOUND;
+            case DuplicateResourceException ignored -> HttpStatus.CONFLICT;
+            case ValidationException ignored -> HttpStatus.BAD_REQUEST;
+            case UnauthorizedException ignored -> HttpStatus.UNAUTHORIZED;
+            case ForbiddenException ignored -> HttpStatus.FORBIDDEN;
+            default -> HttpStatus.BAD_REQUEST;
+        };
     }
 
 }

@@ -9,7 +9,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "pf_asset")
+@Table(
+        name = "pf_asset",
+        indexes = {
+                @Index(name = "idx_pf_asset_uuid", columnList = "uuid"),
+                @Index(name = "idx_pf_asset_asset_type", columnList = "asset_type_id"),
+                @Index(name = "idx_pf_asset_currency", columnList = "currency_id"),
+                @Index(name = "idx_pf_asset_active", columnList = "active")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -37,5 +45,4 @@ public class Asset extends SoftDeleteEntity {
 
     @Column(name = "active", nullable = false)
     private Boolean active = true;
-
 }

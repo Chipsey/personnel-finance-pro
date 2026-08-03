@@ -31,4 +31,6 @@ public class ApiError {
      */
     private String message;
 
+    private Object rejectedValue;
+
 }

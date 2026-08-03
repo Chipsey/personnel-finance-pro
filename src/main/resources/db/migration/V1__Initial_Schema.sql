@@ -1,2 +1,1 @@
--- Initial migration
-SELECT 1;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

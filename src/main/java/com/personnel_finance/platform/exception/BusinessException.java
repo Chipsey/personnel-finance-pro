@@ -1,19 +1,23 @@
 package com.personnel_finance.platform.exception;
 
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 @Getter
-public class BusinessException extends RuntimeException {
+public abstract class BusinessException extends RuntimeException {
 
     private final ErrorCode errorCode;
+    private final HttpStatus status;
 
-    public BusinessException(ErrorCode errorCode) {
-        super(errorCode.getMessage());
+    protected BusinessException(HttpStatus status, ErrorCode errorCode) {
+        super(errorCode.message());
+        this.status = status;
         this.errorCode = errorCode;
     }
 
-    public BusinessException(ErrorCode errorCode, String message) {
+    protected BusinessException(HttpStatus status, ErrorCode errorCode, String message) {
         super(message);
+        this.status = status;
         this.errorCode = errorCode;
     }
 

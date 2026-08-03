@@ -13,16 +13,20 @@ public class AssetResponse {
 
     private String name;
 
-    private String currencyCode;
-
     private String institution;
 
     private String accountNumber;
 
-    private String assetType;
-
-    private String assetCategory;
+    private String notes;
 
     private Boolean active;
+
+    private UUID assetTypeUuid;
+
+    private String assetType;
+
+    private UUID currencyUuid;
+
+    private String currency;
 
 }
